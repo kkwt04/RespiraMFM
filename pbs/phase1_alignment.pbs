@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -N respiramfm-phase1
+#PBS -l select=1:ncpus=8:mem=64gb:ngpus=1
+#PBS -l walltime=12:00:00
+#PBS -j oe
+set -euo pipefail
+
+: "${VENV:?Pass VENV=/absolute/path/to/.venv}"
+: "${CODE_DIR:?Pass CODE_DIR=/absolute/path/to/RespiraMFM}"
+: "${COMMAND:?Pass COMMAND for the confirmed Phase 1 invocation}"
+: "${OUTPUT_DIR:?Pass OUTPUT_DIR}"
+mkdir -p "$OUTPUT_DIR"
+source "$VENV/bin/activate"
+cd "$CODE_DIR"
+export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+export HF_HOME="${HF_HOME:-$OUTPUT_DIR/hf-cache}"
+eval "$COMMAND"

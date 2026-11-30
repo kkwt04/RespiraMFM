@@ -5,7 +5,6 @@ import torch
 import torchaudio.transforms as transforms
 from torch.utils.data import random_split
 
-
 data_mapping_disease = {'icbhi': 'copd',
                         'kauh_copd': 'copd',
                         'kauh_asthma': 'asthma',
@@ -83,8 +82,24 @@ def get_dataset_dir(dataset_name):
         train_path = dataset_root_dir + f"custom_files/test_features_pneumonia.h5"
         test_path = dataset_root_dir + f"custom_files/test_features_pneumonia.h5"
 
+    data_root = os.environ.get("RESPIRAMFM_DATA_ROOT")
+    if data_root:
+        relative_roots = {
+            "coughvid": "COUGHVIDv3",
+            "ukcovid19": "uk-covid-19",
+            "coswara": "Coswara-Data",
+            "TBscreen": "TBscreen_Dataset",
+            "codaTB": "CODA_DREAM/Train",
+            "icbhi": "ICBHI/data",
+            "kauh_copd": "KAUH",
+            "kauh_asthma": "KAUH",
+            "kauh_pneumonia": "KAUH",
+        }
+        original_root = dataset_root_dir
+        dataset_root_dir = os.path.join(data_root, relative_roots[dataset_name])
+        train_path = os.path.join(dataset_root_dir, os.path.relpath(train_path, original_root))
+        test_path = os.path.join(dataset_root_dir, os.path.relpath(test_path, original_root))
     return dataset_root_dir, model_type, train_path, test_path
-
 
 def get_prompt(configs, dataset="ukcovid19", label="covid", modality="cough"):
     label = data_mapping_disease.get(dataset)
@@ -145,7 +160,6 @@ def get_prompt(configs, dataset="ukcovid19", label="covid", modality="cough"):
 
     return prompt
 
-
 class wavelet:
     def __init__(self, f_n: int, f_min: float, f_max: float, dt: float):
         self.number_of_frequences: np.ndarray = np.array(int(f_n))
@@ -176,7 +190,6 @@ class wavelet:
             complex_spec = torch.unsqueeze(complex_spec, dim=0)
             complex_spec = transforms.AmplitudeToDB()(complex_spec)
         return complex_spec
-
 
 def get_subset(dataset, fraction=0.2, seed=42):
     total_len = len(dataset)
