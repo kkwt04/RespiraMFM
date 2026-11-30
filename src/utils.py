@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import pywt
 import torch
@@ -16,6 +17,16 @@ data_mapping_disease = {'icbhi': 'copd',
                         'TBscreen': 'TB'}
 
 def get_dataset_dir(dataset_name):
+    feature_root = os.environ.get("RESPIRAMFM_FEATURE_ROOT")
+    if feature_root and dataset_name in {"coughvid", "icbhi"}:
+        dataset_root_dir = os.path.join(feature_root, dataset_name)
+        model_type = "covid_" if dataset_name == "coughvid" else "copd_"
+        return (
+            dataset_root_dir,
+            model_type,
+            os.path.join(dataset_root_dir, "train_features.h5"),
+            os.path.join(dataset_root_dir, "test_features.h5"),
+        )
     if dataset_name == "coughvid":
         dataset_root_dir = "/local/scratch1/siam/dataset/cough-sound-data/COUGHVIDv3/"
         model_type = 'covid_'

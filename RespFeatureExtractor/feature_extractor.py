@@ -110,7 +110,7 @@ class AuscultabaseExtractor:
         else:
             self.dim = 1280
         encoder_path = "/local/scratch1/siam/pretrain_models/resp/auscultabase_model.ckpt"
-        ckpt = torch.load(encoder_path)
+        ckpt = torch.load(encoder_path, map_location="cpu")
         self.model = initialize_pretrained_model(pretrain)
         # self.model.eval()
         self.model.load_state_dict(ckpt["state_dict"], strict=False)
@@ -185,7 +185,7 @@ class OperaExtractor:
         else:
             self.dim = 1280
         encoder_path = get_encoder_path(pretrain)
-        ckpt = torch.load(encoder_path)
+        ckpt = torch.load(encoder_path, map_location="cpu")
         self.model = initialize_pretrained_model(pretrain)
         # self.model.eval()
         self.model.load_state_dict(ckpt["state_dict"], strict=False)

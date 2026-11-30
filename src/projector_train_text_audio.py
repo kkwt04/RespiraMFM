@@ -145,7 +145,13 @@ def train_projector_all_dataset(train_datasets, diag_disease, num_epochs=100, le
     # model = ContrastiveProjectionHead_new(out_dim=d_llm).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 
-    projector_saved_path = f'/local/scratch1/siam/saved_models/acl_2026/contrastive_audio_to_text_{diag_disease}_{d_llm}_final.pth'
+    projector_saved_path = os.environ.get(
+        "RESPIRAMFM_ALIGNER_CHECKPOINT",
+        f'/local/scratch1/siam/saved_models/acl_2026/contrastive_audio_to_text_{diag_disease}_{d_llm}_final.pth',
+    )
+    output_parent = os.path.dirname(projector_saved_path)
+    if output_parent:
+        os.makedirs(output_parent, exist_ok=True)
     print(f'Projector will be saved at: {projector_saved_path}')
     for epoch in tqdm(range(num_epochs)):
         loss = train(model, data_loader, optimizer, device)
