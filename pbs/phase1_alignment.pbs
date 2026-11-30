@@ -7,12 +7,24 @@ set -euo pipefail
 
 : "${VENV:?Pass VENV=/absolute/path/to/.venv}"
 : "${CODE_DIR:?Pass CODE_DIR=/absolute/path/to/RespiraMFM}"
-: "${COMMAND:?Pass COMMAND for the confirmed Phase 1 invocation}"
 : "${OUTPUT_DIR:?Pass OUTPUT_DIR}"
+: "${DATASET:?Pass DATASET=coughvid or icbhi}"
+: "${DISEASE:?Pass DISEASE=covid or copd}"
+: "${FEATURE_PATH:?Pass FEATURE_PATH=/absolute/path/to/train_features.h5}"
+: "${CHECKPOINT_PATH:?Pass CHECKPOINT_PATH=/absolute/path/to/phase1_multiscale.pth}"
+EPOCHS="${EPOCHS:-500}"
+GRADIENT_ACCUMULATION="${GRADIENT_ACCUMULATION:-1}"
 mkdir -p "$OUTPUT_DIR"
 module load python/3.10.8
 source "$VENV/bin/activate"
 cd "$CODE_DIR"
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export HF_HOME="${HF_HOME:-$OUTPUT_DIR/hf-cache}"
-eval "$COMMAND"
+python src/projector_train_text_audio.py \
+  --datasets "$DATASET" \
+  --disease "$DISEASE" \
+  --audio-mode multiscale \
+  --feature-path "$DATASET=$FEATURE_PATH" \
+  --checkpoint-path "$CHECKPOINT_PATH" \
+  --epochs "$EPOCHS" \
+  --gradient-accumulation "$GRADIENT_ACCUMULATION"
