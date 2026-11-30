@@ -7,12 +7,29 @@ set -euo pipefail
 
 : "${VENV:?Pass VENV=/absolute/path/to/.venv}"
 : "${CODE_DIR:?Pass CODE_DIR=/absolute/path/to/RespiraMFM}"
-: "${COMMAND:?Pass COMMAND for the confirmed Phase 2 invocation}"
 : "${OUTPUT_DIR:?Pass OUTPUT_DIR}"
+: "${DATASET:?Pass DATASET=coughvid or icbhi}"
+: "${DISEASE:?Pass DISEASE=covid or copd}"
+: "${TRAIN_FEATURE_PATH:?Pass TRAIN_FEATURE_PATH=/absolute/path/to/train_features.h5}"
+: "${TEST_FEATURE_PATH:?Pass TEST_FEATURE_PATH=/absolute/path/to/test_features.h5}"
+: "${MULTISCALE_CHECKPOINT:?Pass MULTISCALE_CHECKPOINT=/absolute/path/to/phase1_multiscale.pth}"
+EPOCHS="${EPOCHS:-20}"
+GRADIENT_ACCUMULATION="${GRADIENT_ACCUMULATION:-1}"
 mkdir -p "$OUTPUT_DIR"
 module load python/3.10.8
 source "$VENV/bin/activate"
 cd "$CODE_DIR"
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export HF_HOME="${HF_HOME:-$OUTPUT_DIR/hf-cache}"
-eval "$COMMAND"
+export RESPIRAMFM_RESULTS_LOG_DIR="$OUTPUT_DIR/logs"
+python src/train.py \
+  --disease "$DISEASE" \
+  --audio-mode multiscale \
+  --multiscale-checkpoint "$MULTISCALE_CHECKPOINT" \
+  --train-datasets "$DATASET" \
+  --test-datasets "$DATASET" \
+  --train-feature-path "$DATASET=$TRAIN_FEATURE_PATH" \
+  --test-feature-path "$DATASET=$TEST_FEATURE_PATH" \
+  --output-dir "$OUTPUT_DIR/checkpoints" \
+  --epochs "$EPOCHS" \
+  --gradient-accumulation "$GRADIENT_ACCUMULATION"
