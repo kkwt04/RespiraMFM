@@ -135,7 +135,7 @@ def main(train_datasets, test_datasets, diag_disease='all', retrain_projector=Tr
         scheduler.step()
 
         # Evaluation
-        save_flag = True
+        save_flag = False
         for i, test_loader in enumerate(all_test_loader):
             dataset_name = test_datasets[i]
             acc, roc, all_labels, all_probs = evaluate(model, test_loader, dataset_name, device, configs)
@@ -156,7 +156,7 @@ def main(train_datasets, test_datasets, diag_disease='all', retrain_projector=Tr
             os.makedirs(model_output_dir, exist_ok=True)
             model_saved_path = os.path.join(
                 model_output_dir,
-                f"audio_llm_model_{diag_disease}_{configs.llm_model}_{configs.aligner}_{configs.multimodal_config}_{configs.llm_peft}_epoch{epoch}.pth",
+                f"audio_llm_model_{diag_disease}_{configs.llm_model}_{configs.aligner}_{configs.multimodal_config}_{configs.llm_peft}_best.pth",
             )
             torch.save(model.state_dict(), model_saved_path)
             print(f"Full model with projector saved in directory: {model_saved_path}")
