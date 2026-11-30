@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -l select=1:ncpus=8:mem=64gb:ngpus=1
+#PBS -l walltime=12:00:00
+#PBS -j oe
+
+set -euo pipefail
+
+: "${VENV:?Pass the absolute path to the Katana Python environment}"
+: "${CODE_DIR:?Pass the absolute path to the RespiraMFM clone}"
+: "${FEATURE_ROOT:?Pass the absolute path containing coughvid/ and icbhi/}"
+: "${RUN_DIR:?Pass a unique output directory for this run}"
+: "${DISEASE:?Pass covid or copd}"
+: "${DATASET:?Pass coughvid or icbhi}"
+
+module load python/3.10.8
+source "$VENV/bin/activate"
+cd "$CODE_DIR"
+mkdir -p "$RUN_DIR"
+
+export RESPIRAMFM_FEATURE_ROOT="$FEATURE_ROOT"
+export RESPIRAMFM_ALIGNER_CHECKPOINT="$RUN_DIR/contrastive_aligner.pth"
+export RESPIRAMFM_MODEL_OUTPUT_DIR="$RUN_DIR/checkpoints"
+export RESPIRAMFM_RESULTS_LOG_DIR="$RUN_DIR/logs"
+export HF_HOME="${HF_HOME:-$RUN_DIR/hf-cache}"
+export CUDA_VISIBLE_DEVICES=0
+
+python src/train.py --disease "$DISEASE" --retrain \
+  --train-datasets "$DATASET" --test-datasets "$DATASET"
