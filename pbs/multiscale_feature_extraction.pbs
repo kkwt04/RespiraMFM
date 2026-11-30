@@ -10,6 +10,7 @@ set -euo pipefail
 : "${COMMAND:?Pass COMMAND for extract_multiscale_features.py}"
 : "${OUTPUT_DIR:?Pass OUTPUT_DIR}"
 mkdir -p "$OUTPUT_DIR"
+module load python/3.10.8
 source "$VENV/bin/activate"
 cd "$CODE_DIR"
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
