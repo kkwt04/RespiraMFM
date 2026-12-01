@@ -15,6 +15,8 @@ set -euo pipefail
 : "${MULTISCALE_CHECKPOINT:?Pass MULTISCALE_CHECKPOINT=/absolute/path/to/phase1_multiscale.pth}"
 EPOCHS="${EPOCHS:-20}"
 GRADIENT_ACCUMULATION="${GRADIENT_ACCUMULATION:-1}"
+FUSION_HIDDEN="${FUSION_HIDDEN:-1024}"
+FUSION_DROPOUT="${FUSION_DROPOUT:-0.1}"
 mkdir -p "$OUTPUT_DIR"
 module load python/3.10.8
 source "$VENV/bin/activate"
@@ -32,4 +34,6 @@ python src/train.py \
   --test-feature-path "$DATASET=$TEST_FEATURE_PATH" \
   --output-dir "$OUTPUT_DIR/checkpoints" \
   --epochs "$EPOCHS" \
-  --gradient-accumulation "$GRADIENT_ACCUMULATION"
+  --gradient-accumulation "$GRADIENT_ACCUMULATION" \
+  --fusion-hidden "$FUSION_HIDDEN" \
+  --fusion-dropout "$FUSION_DROPOUT"

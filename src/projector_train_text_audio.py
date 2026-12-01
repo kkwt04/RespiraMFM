@@ -129,12 +129,17 @@ def train(model, dataloader, optimizer, device, global_step=0, gradient_accumula
 
 def train_projector_all_dataset(train_datasets, diag_disease, num_epochs=100, learning_rate=0.001,
                                 audio_mode="baseline", feature_paths=None, checkpoint_path=None,
-                                resume_path=None, gradient_accumulation=1):
+                                resume_path=None, gradient_accumulation=1,
+                                fusion_hidden=None, fusion_dropout=None):
     config_path = './src/config.yaml'
     with open(config_path, 'r') as file:
         configs = yaml.safe_load(file)
     configs = Config(configs)
     configs.audio_mode = audio_mode
+    if fusion_hidden is not None:
+        configs.multiscale_fusion_hidden = fusion_hidden
+    if fusion_dropout is not None:
+        configs.multiscale_fusion_dropout = fusion_dropout
 
     if configs.llm_model in ["llama3-8b", "contactdoctor-8b", "openbiollm", "llama3-8b-instruct", "GPT-j"]:
         d_llm = 4096
@@ -240,6 +245,8 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint-path")
     parser.add_argument("--resume")
     parser.add_argument("--gradient-accumulation", type=int, default=1)
+    parser.add_argument("--fusion-hidden", type=int)
+    parser.add_argument("--fusion-dropout", type=float)
     args = parser.parse_args()
     if args.audio_mode == "multiscale" and not args.checkpoint_path:
         parser.error("--checkpoint-path is required for multiscale Phase 1")
@@ -250,4 +257,5 @@ if __name__ == "__main__":
         audio_mode=args.audio_mode, feature_paths=parse_feature_paths(args.feature_path),
         checkpoint_path=args.checkpoint_path, resume_path=args.resume,
         gradient_accumulation=args.gradient_accumulation,
+        fusion_hidden=args.fusion_hidden, fusion_dropout=args.fusion_dropout,
     )

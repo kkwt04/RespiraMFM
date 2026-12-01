@@ -85,12 +85,17 @@ def main(train_datasets, test_datasets, diag_disease='all', retrain_projector=Tr
          audio_mode="baseline", multiscale_checkpoint=None, train_feature_paths=None,
          test_feature_paths=None, output_dir=None, resume_path=None, num_epochs=None,
          phase1_epochs=500, phase1_learning_rate=0.001, phase1_resume_path=None,
-         phase2_learning_rate=1e-5, gradient_accumulation=1):
+         phase2_learning_rate=1e-5, gradient_accumulation=1,
+         fusion_hidden=None, fusion_dropout=None):
     config_path = './src/config.yaml'
     with open(config_path, 'r') as file:
         configs = yaml.safe_load(file)
     configs = Config(configs)
     configs.audio_mode = audio_mode
+    if fusion_hidden is not None:
+        configs.multiscale_fusion_hidden = fusion_hidden
+    if fusion_dropout is not None:
+        configs.multiscale_fusion_dropout = fusion_dropout
     if multiscale_checkpoint:
         configs.multiscale_checkpoint = multiscale_checkpoint
     print("LLM Model Selected: ", configs.llm_model)
@@ -135,6 +140,7 @@ def main(train_datasets, test_datasets, diag_disease='all', retrain_projector=Tr
                 learning_rate=phase1_learning_rate, audio_mode=audio_mode,
                 feature_paths=train_feature_paths, checkpoint_path=multiscale_checkpoint,
                 resume_path=phase1_resume_path, gradient_accumulation=gradient_accumulation,
+                fusion_hidden=fusion_hidden, fusion_dropout=fusion_dropout,
             )
 
     model = AudioLLM(configs, diag_disease=diag_disease).to(device)
@@ -247,6 +253,8 @@ if __name__ == "__main__":
     parser.add_argument("--phase1-resume")
     parser.add_argument("--phase2-learning-rate", type=float, default=1e-5)
     parser.add_argument("--gradient-accumulation", type=int, default=1)
+    parser.add_argument("--fusion-hidden", type=int)
+    parser.add_argument("--fusion-dropout", type=float)
     args = parser.parse_args()
 
     diag_disease = args.disease
@@ -284,4 +292,5 @@ if __name__ == "__main__":
          phase1_epochs=args.phase1_epochs, phase1_learning_rate=args.phase1_learning_rate,
          phase1_resume_path=args.phase1_resume,
          phase2_learning_rate=args.phase2_learning_rate,
-         gradient_accumulation=args.gradient_accumulation)
+         gradient_accumulation=args.gradient_accumulation,
+         fusion_hidden=args.fusion_hidden, fusion_dropout=args.fusion_dropout)
