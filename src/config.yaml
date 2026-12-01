@@ -10,7 +10,7 @@ multiscale_fft_sizes: [1024, 2048, 8192]
 multiscale_sample_rate: 16000
 multiscale_n_mels: 64
 multiscale_f_min: 50
-multiscale_f_max: 2000
+multiscale_f_max: 8000
 multiscale_fusion_hidden: 1024
 multiscale_fusion_dropout: 0.1
 multiscale_checkpoint: null

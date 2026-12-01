@@ -30,7 +30,7 @@ def _resolve_audio_path(filename, source_audio_prefix=None, audio_root=None):
 
 
 def extract(input_path, output_path, checkpoint_id, windows_ms, hops_ms, device,
-            sample_rate=16000, n_mels=64, f_min=50, f_max=2000, input_sec=8,
+            sample_rate=16000, n_mels=64, f_min=50, f_max=8000, input_sec=8,
             fft_sizes=(1024, 2048, 8192), source_audio_prefix=None, audio_root=None):
     with h5py.File(input_path, "r") as source:
         filenames = [_text(value) for value in source["filenames"][:]]
@@ -117,7 +117,7 @@ if __name__ == "__main__":
     parser.add_argument("--sample-rate", type=int, default=16000)
     parser.add_argument("--n-mels", type=int, default=64)
     parser.add_argument("--f-min", type=float, default=50)
-    parser.add_argument("--f-max", type=float, default=2000)
+    parser.add_argument("--f-max", type=float, default=8000)
     parser.add_argument("--input-sec", type=float, default=8)
     parser.add_argument("--source-audio-prefix")
     parser.add_argument("--audio-root")

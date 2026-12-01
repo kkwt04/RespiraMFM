@@ -22,7 +22,7 @@ def milliseconds_to_samples(milliseconds, sample_rate):
     return max(1, int(round(milliseconds * sample_rate / 1000.0)))
 
 def mel_spectrogram_from_waveform(waveform, sample_rate, window_ms, hop_ms,
-                                  n_mels=64, f_min=50, f_max=2000,
+                                  n_mels=64, f_min=50, f_max=8000,
                                   fft_size=None):
     """Return OPERA-compatible time-major, per-sample normalized Mel features."""
     win_length = milliseconds_to_samples(window_ms, sample_rate)
@@ -41,7 +41,7 @@ def mel_spectrogram_from_waveform(waveform, sample_rate, window_ms, hop_ms,
 
 def multiscale_mel_spectrograms(waveform, sample_rate, windows_ms=DEFAULT_SCALE_WINDOWS_MS,
                                 hops_ms=DEFAULT_SCALE_HOPS_MS, n_mels=64,
-                                f_min=50, f_max=2000,
+                                f_min=50, f_max=8000,
                                 fft_sizes=DEFAULT_SCALE_FFT_SIZES):
     if len(windows_ms) != 3 or len(hops_ms) != 3 or len(fft_sizes) != 3:
         raise ValueError("multi-scale mode requires exactly three windows, hops, and FFT sizes")
@@ -56,7 +56,7 @@ class MultiScaleOperaExtractor:
     """One frozen OPERA-CT instance shared across all temporal scales."""
 
     def __init__(self, windows_ms=DEFAULT_SCALE_WINDOWS_MS, hops_ms=DEFAULT_SCALE_HOPS_MS,
-                 sample_rate=16000, n_mels=64, f_min=50, f_max=2000,
+                 sample_rate=16000, n_mels=64, f_min=50, f_max=8000,
                  fft_sizes=DEFAULT_SCALE_FFT_SIZES):
         self.windows_ms = tuple(windows_ms)
         self.hops_ms = tuple(hops_ms)
